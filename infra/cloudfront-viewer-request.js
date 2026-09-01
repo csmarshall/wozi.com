@@ -24,7 +24,7 @@
 //   aws cloudfront update-function --name wozi-viewer-request \
 //     --if-match "$(aws cloudfront describe-function --name wozi-viewer-request \
 //                    --stage DEVELOPMENT --query ETag --output text)" \
-//     --function-config '{"Comment":"www->apex redirect, directory index rewrite, /fidget slash","Runtime":"cloudfront-js-2.0"}' \
+//     --function-config '{"Comment":"www->apex redirect, directory index rewrite, /fidget slash, /s/ shortlinks","Runtime":"cloudfront-js-2.0"}' \
 //     --function-code fileb://infra/cloudfront-viewer-request.js
 //   aws cloudfront test-function --name wozi-viewer-request --stage DEVELOPMENT \
 //     --if-match "$(aws cloudfront describe-function --name wozi-viewer-request \
@@ -50,6 +50,15 @@
 // whitelist reasoning: a new directory does not get a redirect by being
 // forgotten, and the cost of forgetting is today's 403, not a broken object.
 var DIRS = ['fidget'];
+
+// Shortlinks under /s/: permanent 301s to elsewhere, for URLs that get baked
+// into physical objects (silkscreen, debossed QR codes) where the target may
+// outlive its first home but wozi.com stays under our control. Named map, one
+// key per link; a trailing slash on the request is tolerated. Unknown /s/ keys
+// fall through to S3 and 40x like any other missing object.
+var SHORTLINKS = {
+    'ld2410c': 'https://github.com/csmarshall/LD2410C-usb-adapter'
+};
 
 function handler(event) {
     var request = event.request;
@@ -85,6 +94,24 @@ function handler(event) {
        that same redirect instead of following it. */
     if (DIRS.indexOf(uri.slice(1)) !== -1) {
         uri = uri + '/';
+    }
+
+    /* Shortlink? Checked before the www branch so www.wozi.com/s/x takes one
+       hop straight to the target instead of two through the apex. The query
+       string is deliberately dropped -- the target URL is the whole point. */
+    if (uri.slice(0, 3) === '/s/') {
+        var key = uri.slice(3);
+        if (key.charAt(key.length - 1) === '/') { key = key.slice(0, -1); }
+        if (SHORTLINKS.hasOwnProperty(key)) {
+            return {
+                statusCode: 301,
+                statusDescription: 'Moved Permanently',
+                headers: {
+                    'location': { value: SHORTLINKS[key] },
+                    'cache-control': { value: 'max-age=86400' }
+                }
+            };
+        }
     }
 
     /* www -> apex. Permanent, and to https directly so the client does not

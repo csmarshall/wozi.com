@@ -7,6 +7,16 @@ them in issues and commits (`fix: #14 stamp hidden under specular arc`).
 
 ### Added
 
+- **CL#207 — `/s/` shortlinks: the viewer-request function now serves permanent
+  redirects for URLs baked into physical objects.** `wozi.com/s/ld2410c` 301s to
+  `github.com/csmarshall/LD2410C-usb-adapter` — the QR debossed into that
+  project's printed case is unchangeable, so it points at the one domain under
+  our control rather than at GitHub directly. A named `SHORTLINKS` map (mirroring
+  `DIRS`' whitelist reasoning), checked before the www branch so `www.…/s/x`
+  takes one hop; trailing slash tolerated; unknown keys fall through to S3.
+  Tested in DEVELOPMENT with five events (hit, hit-with-slash, miss, www and
+  /fidget regressions), published to LIVE, verified at the edge.
+
 - **CL#206 — the chain's rollers were capsules and its plates never reached the teeth, so
   the wrap read as a belt.** (GitHub #190.) **Still dormant; this fixes the drawing, not
   the decision.**
