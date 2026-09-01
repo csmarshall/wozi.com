@@ -7,6 +7,12 @@ them in issues and commits (`fix: #14 stamp hidden under specular arc`).
 
 ### Added
 
+- **CL#208 — shortlink matching is case-insensitive (prefix and key).** QR
+  alphanumeric mode is uppercase-only and holds 25 chars in a version-1 code
+  where byte mode holds 17 — so `WOZI.COM/S/LD2410C` encodes as the smallest
+  QR that exists (21×21) while the stored keys stay lowercase. The function
+  lowercases both the `/s/` prefix test and the key before lookup.
+
 - **CL#207 — `/s/` shortlinks: the viewer-request function now serves permanent
   redirects for URLs baked into physical objects.** `wozi.com/s/ld2410c` 301s to
   `github.com/csmarshall/LD2410C-usb-adapter` — the QR debossed into that

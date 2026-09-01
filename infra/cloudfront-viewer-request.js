@@ -99,9 +99,10 @@ function handler(event) {
     /* Shortlink? Checked before the www branch so www.wozi.com/s/x takes one
        hop straight to the target instead of two through the apex. The query
        string is deliberately dropped -- the target URL is the whole point. */
-    if (uri.slice(0, 3) === '/s/') {
+    if (uri.slice(0, 3).toLowerCase() === '/s/') {
         var key = uri.slice(3);
         if (key.charAt(key.length - 1) === '/') { key = key.slice(0, -1); }
+        key = key.toLowerCase();  // QR alphanumeric mode is uppercase-only; keys are stored lowercase
         if (SHORTLINKS.hasOwnProperty(key)) {
             return {
                 statusCode: 301,
