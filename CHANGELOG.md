@@ -7,6 +7,12 @@ them in issues and commits (`fix: #14 stamp hidden under specular arc`).
 
 ### Added
 
+- **CL#209 — `/s/posters` shortlink.** `wozi.com/s/posters` 301s to
+  `github.com/csmarshall/features-and-joints-terms`, where people can correct the
+  words on the Features & Joints posters. The address gets printed on paper, so it
+  needs to outlive wherever the repo ends up. Tested by running `handler()` in Node;
+  publishing to LIVE is the usual manual step.
+
 - **CL#208 — shortlink matching is case-insensitive (prefix and key).** QR
   alphanumeric mode is uppercase-only and holds 25 chars in a version-1 code
   where byte mode holds 17 — so `WOZI.COM/S/LD2410C` encodes as the smallest

@@ -57,7 +57,8 @@ var DIRS = ['fidget'];
 // key per link; a trailing slash on the request is tolerated. Unknown /s/ keys
 // fall through to S3 and 40x like any other missing object.
 var SHORTLINKS = {
-    'ld2410c': 'https://github.com/csmarshall/LD2410C-usb-adapter'
+    'ld2410c': 'https://github.com/csmarshall/LD2410C-usb-adapter',
+    'posters': 'https://github.com/csmarshall/features-and-joints-terms'
 };
 
 function handler(event) {
